@@ -8,6 +8,42 @@
     if (!form) {
         return;  // page without the IdP form
     }
+    const select = form.elements.namedItem("user_idp");
+    const STORAGE_KEY = "user_idp";
+
+    // localStorage can be unavailable or throw (privacy modes, storage
+    // disabled); remembering the IdP is a convenience, so fail silently.
+    function loadIdp() {
+        try {
+            return localStorage.getItem(STORAGE_KEY);
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function saveIdp(idp) {
+        try {
+            localStorage.setItem(STORAGE_KEY, idp);
+        } catch (e) {
+            // ignore
+        }
+    }
+
+    // Preselect the IdP used last time in this browser, but only if it is
+    // still in the list: otherwise keep the server-side preselection.
+    const lastIdp = loadIdp();
+    const known = Array.from(select.options).some(function (opt) {
+        return opt.value === lastIdp;
+    });
+    if (known) {
+        select.value = lastIdp;
+    }
+
+    // Remember the IdP actually submitted, not every option browsed through
+    // (arrow keys fire "change" for each step).
+    form.addEventListener("submit", function () {
+        saveIdp(select.value);
+    });
 
     // Browsers only submit a form on Enter from text inputs, and this form
     // has none. Make Enter act like clicking "Confirm", whether focus is on
