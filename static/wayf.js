@@ -1,0 +1,1 @@
+../wayf/static/wayf.js
